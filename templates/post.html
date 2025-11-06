@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.Title}} | JessSpace</title>
+    <link rel="stylesheet" type="text/css" href="/static/global.css"> 
+    
+    <style>
+        {{.CustomCSS}} 
+    </style>
+</head>
+<body style="background-color: black; color: white;">
+
+    <center>
+        <h1>My JessSpace Blog</h1>
+    </center>
+
+    <table width="90%" border="0" align="center" cellpadding="10" cellspacing="0">
+        <tr>
+            <td width="70%" valign="top">
+                <div style="margin: 0 auto; border: 1px solid gray; padding: 20px;">
+                    
+                    <h2 style="border-bottom: 2px solid yellow;">{{.Title}}</h2>
+                    <small>Posted by <strong>{{.Author}}</strong> on {{.Date}}</small>
+                    
+                    <div class="post-body">
+                        {{.Body}}
+                    </div>
+
+                    <hr>
+
+                    <h3>Comments (Placeholder)</h3>
+                    <div style="background-color: #333; padding: 10px; border: 1px dashed white;">
+                        <p><strong>FriendName1:</strong> Cool layout! I love the colors. TTYL!</p>
+                        <p><strong>FriendName2:</strong> What about your top 8 bands??</p>
+                    </div>
+                    
+                </div>
+            </td>
+            
+            <td width="30%" valign="top">
+
+                <a href="/admin/add-post" 
+                   style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; display: block; margin-bottom: 20px; text-align: center;">
+                    ➕ Create New Post
+                </a>
+
+                <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
+                    </div>
+                
+                <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
+                    <h3>▶️ Now Playing...</h3>
+                    {{.MusicPlayer}} 
+                </div>
+
+                <div style="background-color: white; color: black; border: 2px solid blue; padding: 10px; margin-bottom: 20px;">
+                    <h2>🎶 My Top 8 Friends/Bands 🎸</h2>
+                    <ul style="list-style: none; padding: 0;">
+                        {{/* Loop through the Friends slice passed in PageData */}}
+                        {{range .Friends}} 
+                        <li style="margin-bottom: 5px; border-bottom: 1px dotted #ccc;">
+                            <a href="{{.URL}}" style="color: blue; text-decoration: none;">
+                                **{{.Name}}**
+                            </a>
+                        </li>
+                        {{end}}
+                    </ul>
+                </div>
+
+            </td>
+        </tr>
+    </table>
+    </body>
+</html>
