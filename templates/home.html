@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.Title}}</title>
+    <link rel="stylesheet" type="text/css" href="/static/style.css"> 
+    <style>
+        body { background-color: #800080; color: #FFFFFF; font-family: Arial, sans-serif; }
+        .blog-container { border: 5px solid yellow; padding: 15px; background-color: black; }
+    </style>
+</head>
+<body>
+    <center>
+        <h1>{{.Title}}</h1>
+        <a href="/admin/add-post" 
+           style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; margin-bottom: 10px; display: inline-block;">
+            ➕ Create New Post
+        </a>
+    </center>
+
+    <table width="90%" border="0" align="center" cellpadding="10" cellspacing="0">
+        <tr>
+            <td width="70%" valign="top" class="blog-container">
+                <h2>Latest Blog Post</h2>
+                {{.Content}}
+                <hr style="border-color: red;">
+                
+                <h3>Recent Posts</h3>
+                <ul>
+                    {{range .Posts}}
+                    <li style="margin-bottom: 5px;">
+                        <a href="/blog-post/{{.Slug}}" style="color:yellow; font-weight: bold;">
+                            {{.Title}}
+                        </a> 
+                        <small>— Posted by {{.Author}} on {{.Date}}</small>
+                    </li>
+                    {{end}}
+                </ul>
+            </td>
+            
+            <td width="30%" valign="top">
+                
+
+                <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
+                    <h3>▶️ Now Playing...</h3>
+                    
+                    {{.Post.MusicPlayer}} 
+                    
+                </div>
+
+                <div style="background-color: white; color: black; border: 2px solid blue; padding: 10px; margin-bottom: 20px;">
+                    <h2>🎶 My Top 8 Friends/Bands 🎸</h2>
+                    <ul style="list-style: none; padding: 0;">
+                        {{/* The range action iterates over the Friends slice passed by the Go handler */}}
+                        {{range .Friends}} 
+                        <li style="margin-bottom: 5px; border-bottom: 1px dotted #ccc;">
+                            <a href="{{.URL}}" style="color: blue; text-decoration: none;">
+                                **{{.Name}}**
+                            </a>
+                        </li>
+                        {{end}}
+                    </ul>
+                </div>
+                </td>
+        </tr>
+    </table>
+</body>
+</html>
