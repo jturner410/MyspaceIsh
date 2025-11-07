@@ -2,24 +2,218 @@ package main
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
+	"strings"
+	"time"
 )
 
-func main() {
-	fs := http.FileServer(http.Dir("static"))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+var templates = template.Must(template.ParseGlob("templates/*.html"))
 
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/blog-post/", postHandler) // Example for individual post
+// Post represents a single blog entry.
+type Post struct {
+	Slug        string
+	Title       string
+	Author      string
+	Date        string
+	Body        template.HTML
+	MusicPlayer template.HTML
 
-	fmt.Println("Server starting on :8080...")
-	http.ListenAndServe(":8080", nil)
+	// MySpace Customization Feature:
+	CustomCSS template.CSS
+}
+
+// A simple in-memory slice to store our posts for now
+var posts = []Post{
+	{
+		Slug:   "the-beginning",
+		Title:  "OMG, My Blog Is Live!!!",
+		Author: "brokenpieceslive",
+		Date:   "October 20, 2025",
+		Body:   template.HTML("<p>Hey everyone! Welcome to my official online journal. I'll be posting about my life, my dog, and how much I hate homework.</p><p>P.S. Make sure you comment below and check out my sweet new profile layout!</p>"),
+		CustomCSS: template.CSS(`
+            .post-body { 
+                background-color: #00FFFF; /* Aqua */
+                color: #FF00FF; /* Fuchsia text */
+                border: 4px groove red;
+                padding: 15px;
+                font-family: 'Times New Roman', serif;
+            }
+            a:hover { 
+                text-decoration: underline wavy yellow;
+            }
+        `),
+
+		MusicPlayer: template.HTML(`
+            <iframe 
+                width="560" 
+				height="315" 
+				src="https://www.youtube.com/embed/DKP16d_WdZM?si=WthriZU8MYPUc1x4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+            </iframe>
+        `),
+	},
+}
+
+// Friend represents a user in the friend list.
+type Friend struct {
+	Name string
+	URL  string
+}
+
+// Global or function-scoped data store for the friends
+var myFriends = []Friend{
+	{Name: "Tom (The Original)", URL: "https://www.myspace.com/tom"},
+	{Name: "brokenpieceslive", URL: "/profile/brokenpieceslive"},
+	{Name: "evanescence", URL: "/profile/evanescence"},
+	{Name: "crazy4scape", URL: "/band/crazy4scape"},
+	{Name: "gymgirl", URL: "/profile/gymgirl"},
+}
+
+// Define a struct to hold the data we pass to the template
+type PageData struct {
+	Title   string
+	Content template.HTML
+	Post
+	Posts   []Post
+	Friends []Friend
 }
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Testing, testing, read all about it!"))
+	// 1. Define a default Post to pull music/style data from for the homepage
+	var defaultProfilePost Post
+	if len(posts) > 0 {
+		defaultProfilePost = posts[0]
+	}
+
+	// 2. Create the PageData with all required fields
+	data := PageData{
+		Title:   "My JessSpace Blog - Home",
+		Content: template.HTML("<h2 style='color:magenta; border: 3px dashed black; padding: 10px;'>Welcome to My Profile!</h2><p style='font-family: Comic Sans MS; background-color: lime;'>Check out my blog posts below!</p>"),
+
+		Post: defaultProfilePost,
+
+		//Pass the entire, current global list of posts
+		Posts: posts,
+
+		Friends: myFriends,
+	}
+
+	// 3. Execute the template
+	err := templates.ExecuteTemplate(w, "home.html", data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
 }
 
 func postHandler(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Testing for cool kids."))
+	slug := strings.TrimPrefix(r.URL.Path, "/blog-post/")
+	var targetPost *Post
+
+	for i := range posts {
+		// Compare the slug from the element at index 'i'
+		if posts[i].Slug == slug {
+			// Point directly to the element within the global 'posts' slice
+			targetPost = &posts[i]
+			break
+		}
+	}
+
+	if targetPost == nil {
+		// If targetPost is still nil, the post was not found.
+		http.NotFound(w, r)
+		return
+	}
+
+	// 2. Create the combined data object
+	data := PageData{
+		Post:    *targetPost, // Embeds all fields from the found Post struct
+		Friends: myFriends,
+	}
+
+	// 3. Pass the new combined data to the template
+	err := templates.ExecuteTemplate(w, "post.html", data)
+	if err != nil {
+		http.Error(w, "Error rendering template: "+err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// Displays the form defined in add.html
+func addPostHandler(w http.ResponseWriter, r *http.Request) {
+	err := templates.ExecuteTemplate(w, "add.html", nil)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// Processes the submitted form data
+func savePostHandler(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST requests
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 1. Parse the form data
+	r.ParseForm()
+
+	// 2. Construct the new post
+	newPost := Post{
+		Slug:        strings.ToLower(strings.ReplaceAll(r.FormValue("title"), " ", "-")), // Basic slug generation
+		Title:       r.FormValue("title"),
+		Author:      r.FormValue("author"),
+		Date:        time.Now().Format("Jan 2, 2006"), // Format current date
+		Body:        template.HTML(r.FormValue("body")),
+		CustomCSS:   template.CSS(r.FormValue("customcss")),
+		MusicPlayer: template.HTML(""), // Default to no music player
+	}
+
+	// 3. Append the new post to the global slice
+	posts = append(posts, newPost)
+
+	// 4. Redirect to the newly created post
+	http.Redirect(w, r, "/blog-post/"+newPost.Slug, http.StatusSeeOther)
+}
+
+func deletePostHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 1. Extract the slug from the URL
+	slugToDelete := strings.TrimPrefix(r.URL.Path, "/admin/delete-post/")
+
+	// 2. Find and remove the post from the slice
+	indexToRemove := -1
+	for i, p := range posts {
+		if p.Slug == slugToDelete {
+			indexToRemove = i
+			break
+		}
+	}
+
+	if indexToRemove != -1 {
+		posts = append(posts[:indexToRemove], posts[indexToRemove+1:]...)
+	}
+
+	// 3. Redirect back to the home page
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func main() {
+	// 1. Serve static files
+	fs := http.FileServer(http.Dir("static"))
+	http.Handle("/static/", http.StripPrefix("/static/", fs))
+
+	// 2. Define main routes
+	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/blog-post/", postHandler)
+	http.HandleFunc("/admin/add-post", addPostHandler)
+	http.HandleFunc("/admin/save-post", savePostHandler)
+	http.HandleFunc("/admin/delete-post/", deletePostHandler)
+
+	// 3. Start the server
+	fmt.Println("Server starting on :8080")
+	http.ListenAndServe(":8080", nil)
 }
