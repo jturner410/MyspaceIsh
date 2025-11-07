@@ -12,12 +12,14 @@ var templates = template.Must(template.ParseGlob("templates/*.html"))
 
 // Post represents a single blog entry.
 type Post struct {
-	Slug        string
-	Title       string
-	Author      string
-	Date        string
-	Body        template.HTML
-	MusicPlayer template.HTML
+	Slug            string
+	Title           string
+	Author          string
+	Date            string
+	Body            template.HTML
+	MusicPlayer     template.HTML
+	ProfileImageURL string
+	AboutMe         template.HTML
 
 	// MySpace Customization Feature:
 	CustomCSS template.CSS
@@ -26,11 +28,17 @@ type Post struct {
 // A simple in-memory slice to store our posts for now
 var posts = []Post{
 	{
-		Slug:   "the-beginning",
-		Title:  "OMG, My Blog Is Live!!!",
-		Author: "brokenpieceslive",
-		Date:   "October 20, 2025",
-		Body:   template.HTML("<p>Hey everyone! Welcome to my official online journal. I'll be posting about my life, my dog, and how much I hate homework.</p><p>P.S. Make sure you comment below and check out my sweet new profile layout!</p>"),
+		Slug:            "the-beginning",
+		Title:           "OMG, My Blog Is Live!!!",
+		Author:          "brokenpieceslive",
+		Date:            "October 20, 2025",
+		Body:            template.HTML("<p>Hey everyone! Welcome to my official online journal. I'll be posting about my life, my cats, and how much I hate homework.</p><p>P.S. Make sure you comment below and check out my sweet new profile layout!</p>"),
+		ProfileImageURL: "/static/images/profile.jpg",
+		AboutMe: template.HTML(`
+            <p><strong>Status:</strong> Busy writing lyrics and avoiding my responsibilities.</p>
+            <p><strong>Interests:</strong> Emo music, black eyeliner, my Top 8 friends, and deep thoughts.</p>
+            <p style="color:red; font-style:italic;">Don't forget to sign my guestbook!</p>
+        `),
 		CustomCSS: template.CSS(`
             .post-body { 
                 background-color: #00FFFF; /* Aqua */
@@ -201,6 +209,51 @@ func deletePostHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+// Displays the profile editing form, pre-filled with current data.
+func editProfileHandler(w http.ResponseWriter, r *http.Request) {
+	if len(posts) == 0 {
+		http.Error(w, "Cannot edit profile: No posts exist.", http.StatusInternalServerError)
+		return
+	}
+
+	// Pass the profile post data (posts[0]) to the template
+	data := PageData{
+		Title: "Edit Profile",
+		Post:  posts[0],
+	}
+
+	err := templates.ExecuteTemplate(w, "edit_profile.html", data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// Processes the submitted form data and updates the global 'posts' slice.
+func saveAboutMeHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	//We only modify the first post (index 0) for profile data
+	if len(posts) == 0 {
+		http.Error(w, "Cannot save profile: No posts exist.", http.StatusInternalServerError)
+		return
+	}
+
+	// 1. Parse the form data
+	r.ParseForm()
+
+	newAboutMe := r.FormValue("about_me")
+
+	// 2. UPDATE THE GLOBAL SLICE (in-memory persistence)
+	// We update the AboutMe field of the first post directly.
+	posts[0].AboutMe = template.HTML(newAboutMe)
+
+	// 3. Redirect back to the home page to see the update
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
 func main() {
 	// 1. Serve static files
 	fs := http.FileServer(http.Dir("static"))
@@ -212,8 +265,10 @@ func main() {
 	http.HandleFunc("/admin/add-post", addPostHandler)
 	http.HandleFunc("/admin/save-post", savePostHandler)
 	http.HandleFunc("/admin/delete-post/", deletePostHandler)
+	http.HandleFunc("/admin/edit-profile", editProfileHandler)
+	http.HandleFunc("/admin/save-about-me", saveAboutMeHandler)
 
 	// 3. Start the server
-	fmt.Println("Server starting on :8080")
+	fmt.Println("Server starting on :8080...")
 	http.ListenAndServe(":8080", nil)
 }

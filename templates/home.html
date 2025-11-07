@@ -10,11 +10,13 @@
 </head>
 <body>
     <center>
-        <h1>{{.Title}}</h1>
-        <a href="/admin/add-post" 
-           style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; margin-bottom: 10px; display: inline-block;">
-            ➕ Create New Post
+        <a href="/" style="text-decoration: none;"> 
+            <h1 style="color: yellow; text-shadow: 2px 2px red;">{{.Title}}</h1>
         </a>
+            <a href="/admin/add-post" 
+                style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; margin-bottom: 10px; display: inline-block;">
+                ➕ Create New Post
+            </a>
     </center>
 
     <table width="90%" border="0" align="center" cellpadding="10" cellspacing="0">
@@ -38,6 +40,23 @@
             </td>
             
             <td width="30%" valign="top">
+
+                <div style="background-color: white; color: black; border: 5px double purple; padding: 10px; margin-bottom: 20px;">
+                    <center>
+                        <img src="{{.Post.ProfileImageURL}}" width="100%" alt="Profile Pic" style="border: 2px solid red; margin-bottom: 10px;">
+                    </center>
+        
+                    <h2>About Me: brokenpieceslive</h2>
+                    <hr style="border-color: black;">
+                    {{.Post.AboutMe}}
+
+                    <p style="text-align: center; margin-top: 15px;">
+                        <a href="/admin/edit-profile" style="color: red; font-weight: bold; text-decoration: underline;">
+                            [ EDIT THIS SECTION ]
+                        </a>
+                    </p>
+                </div>
+
                 
 
                 <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">

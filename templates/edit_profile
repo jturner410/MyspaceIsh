@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit My Profile</title>
+    <style>
+        body { background-color: #800080; color: #FFFFFF; font-family: Arial, sans-serif; }
+    </style>
+</head>
+<body style="background-color: black; color: white;">
+    <center>
+        <h1>✏️ Edit My Profile (About Me)</h1>
+    </center>
+
+    <div style="width: 60%; margin: 20px auto; padding: 20px; background-color: #333; border: 3px solid yellow;">
+        <form method="POST" action="/admin/save-about-me">
+            
+            <label for="about_me" style="display: block; margin-top: 10px; color: yellow;">Current About Me (HTML allowed):</label>
+            <textarea name="about_me" id="about_me" rows="10" style="width: 100%; padding: 5px; background-color: #555; color: white;">{{.Post.AboutMe}}</textarea>
+            
+            <button type="submit" style="margin-top: 20px; padding: 10px 20px; background-color: red; color: white; border: none; cursor: pointer;">Save Profile Changes</button>
+        </form>
+    </div>
+</body>
+</html>
