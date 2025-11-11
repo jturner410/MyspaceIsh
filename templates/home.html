@@ -4,19 +4,43 @@
     <title>{{.Title}}</title>
     <link rel="stylesheet" type="text/css" href="/static/style.css"> 
     <style>
-        body { background-color: #800080; color: #FFFFFF; font-family: Arial, sans-serif; }
-        .blog-container { border: 5px solid yellow; padding: 15px; background-color: black; }
+        /* Inject dynamic background color */
+        body { 
+            background-color: {{.Post.BackgroundColor}}; 
+            color: #FFFFFF; 
+            font-family: Arial, sans-serif;
+        }
+        .blog-container { 
+            border: 5px solid yellow; 
+            padding: 15px; 
+            background-color: black; 
+        }
     </style>
 </head>
 <body>
+    
+    <div style="position: fixed; top: 10px; right: 10px; z-index: 1000;">
+        <a href="/admin/edit-profile" 
+           style="background-color: blue; 
+                  color: white; 
+                  padding: 8px 15px; 
+                  border: 3px solid #FF00FF;
+                  text-decoration: none; 
+                  font-weight: bold; 
+                  font-family: Verdana, sans-serif;
+                  border-radius: 5px;">
+            ⚙️ Edit Profile
+        </a>
+    </div>
     <center>
-        <a href="/" style="text-decoration: none;"> 
+        <a href="/" style="text-decoration: none;">
             <h1 style="color: yellow; text-shadow: 2px 2px red;">{{.Title}}</h1>
         </a>
-            <a href="/admin/add-post" 
-                style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; margin-bottom: 10px; display: inline-block;">
-                ➕ Create New Post
-            </a>
+        
+        <a href="/admin/add-post" 
+           style="background-color: lime; color: black; padding: 5px 15px; border: 2px solid black; text-decoration: none; font-weight: bold; margin-bottom: 10px; display: inline-block;">
+            ➕ Create New Post
+        </a>
     </center>
 
     <table width="90%" border="0" align="center" cellpadding="10" cellspacing="0">
@@ -40,46 +64,36 @@
             </td>
             
             <td width="30%" valign="top">
-
+                
                 <div style="background-color: white; color: black; border: 5px double purple; padding: 10px; margin-bottom: 20px;">
                     <center>
                         <img src="{{.Post.ProfileImageURL}}" width="100%" alt="Profile Pic" style="border: 2px solid red; margin-bottom: 10px;">
                     </center>
-        
+                    
                     <h2>About Me: brokenpieceslive</h2>
                     <hr style="border-color: black;">
                     {{.Post.AboutMe}}
-
-                    <p style="text-align: center; margin-top: 15px;">
-                        <a href="/admin/edit-profile" style="color: red; font-weight: bold; text-decoration: underline;">
-                            [ EDIT THIS SECTION ]
-                        </a>
-                    </p>
                 </div>
-
-                
 
                 <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
                     <h3>▶️ Now Playing...</h3>
-                    
                     {{.Post.MusicPlayer}} 
-                    
                 </div>
 
                 <div style="background-color: white; color: black; border: 2px solid blue; padding: 10px; margin-bottom: 20px;">
-                    <h2>🎶 My Top 8 Friends/Bands 🎸</h2>
+                    <h2>My Top 8 Friends</h2>
                     <ul style="list-style: none; padding: 0;">
-                        {{/* The range action iterates over the Friends slice passed by the Go handler */}}
+                        {{/* Loop through the Friends slice */}}
                         {{range .Friends}} 
                         <li style="margin-bottom: 5px; border-bottom: 1px dotted #ccc;">
                             <a href="{{.URL}}" style="color: blue; text-decoration: none;">
-                                **{{.Name}}**
+                                <strong>{{.Name}}</strong>
                             </a>
                         </li>
                         {{end}}
                     </ul>
                 </div>
-                </td>
+            </td>
         </tr>
     </table>
 </body>

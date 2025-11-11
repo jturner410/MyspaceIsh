@@ -3,21 +3,51 @@
 <head>
     <title>Edit My Profile</title>
     <style>
-        body { background-color: #800080; color: #FFFFFF; font-family: Arial, sans-serif; }
+        body { 
+            background-color: black; 
+            color: #FFFFFF; 
+            font-family: Arial, sans-serif; 
+        }
     </style>
 </head>
 <body style="background-color: black; color: white;">
     <center>
-        <h1>✏️ Edit My Profile (About Me)</h1>
+        <h1>✏️ Edit My GoSpace Profile</h1>
+        <a href="/" style="color: yellow; text-decoration: underline;">← Go Back Home</a>
     </center>
 
     <div style="width: 60%; margin: 20px auto; padding: 20px; background-color: #333; border: 3px solid yellow;">
+        
         <form method="POST" action="/admin/save-about-me">
             
+            <h3 style="color: lime;">Customization Settings</h3>
+            <label for="bg_color" style="display: block; margin-top: 10px; color: yellow;">Background Color (Hex or Name):</label>
+            <input 
+                type="color" 
+                name="bg_color" 
+                id="bg_color" 
+                value="{{.Post.BackgroundColor}}"  
+                style="padding: 3px; background-color: #555; border: 1px solid white;"
+            >
+            <small style="color: gray;">(Current: {{.Post.BackgroundColor}})</small>
+
+            <hr style="border-color: #555;"> 
+
+            <h3 style="color: lime;">About Me Section</h3>
             <label for="about_me" style="display: block; margin-top: 10px; color: yellow;">Current About Me (HTML allowed):</label>
-            <textarea name="about_me" id="about_me" rows="10" style="width: 100%; padding: 5px; background-color: #555; color: white;">{{.Post.AboutMe}}</textarea>
+            <textarea 
+                name="about_me" 
+                id="about_me" 
+                rows="10" 
+                style="width: 100%; padding: 5px; background-color: #555; color: white;"
+            >{{.Post.AboutMe}}</textarea>
             
-            <button type="submit" style="margin-top: 20px; padding: 10px 20px; background-color: red; color: white; border: none; cursor: pointer;">Save Profile Changes</button>
+            <button 
+                type="submit" 
+                style="margin-top: 20px; padding: 10px 20px; background-color: red; color: white; border: none; cursor: pointer; font-weight: bold;"
+            >
+                💾 Save Profile Changes
+            </button>
         </form>
     </div>
 </body>

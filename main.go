@@ -19,6 +19,7 @@ type Post struct {
 	Body            template.HTML
 	MusicPlayer     template.HTML
 	ProfileImageURL string
+	BackgroundColor string
 	AboutMe         template.HTML
 
 	// MySpace Customization Feature:
@@ -33,6 +34,7 @@ var posts = []Post{
 		Author:          "brokenpieceslive",
 		Date:            "October 20, 2025",
 		Body:            template.HTML("<p>Hey everyone! Welcome to my official online journal. I'll be posting about my life, my cats, and how much I hate homework.</p><p>P.S. Make sure you comment below and check out my sweet new profile layout!</p>"),
+		BackgroundColor: "#800080",
 		ProfileImageURL: "/static/images/profile.jpg",
 		AboutMe: template.HTML(`
             <p><strong>Status:</strong> Busy writing lyrics and avoiding my responsibilities.</p>
@@ -245,6 +247,7 @@ func saveAboutMeHandler(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 
 	newAboutMe := r.FormValue("about_me")
+	newBgColor := r.FormValue("bg_color")
 
 	// 2. UPDATE THE GLOBAL SLICE (in-memory persistence)
 	// We update the AboutMe field of the first post directly.

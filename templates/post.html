@@ -1,17 +1,37 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>{{.Title}} | JessSpace</title>
+    <title>{{.Post.Title}} | JessSpace</title>
     <link rel="stylesheet" type="text/css" href="/static/global.css"> 
     
     <style>
-        {{.CustomCSS}} 
+        /* Inject dynamic background color */
+        body { 
+            background-color: {{.Post.BackgroundColor}}; 
+            color: white;
+        }
+        
+        /* Inject custom CSS defined in the post data */
+        {{.Post.CustomCSS}} 
     </style>
 </head>
-<body style="background-color: black; color: white;">
-
+<body>
+    
+    <div style="position: fixed; top: 10px; right: 10px; z-index: 1000;">
+        <a href="/admin/edit-profile" 
+           style="background-color: blue; 
+                  color: white; 
+                  padding: 8px 15px; 
+                  border: 3px solid #FF00FF; /* Fuchsia border for flair */
+                  text-decoration: none; 
+                  font-weight: bold; 
+                  font-family: Verdana, sans-serif;
+                  border-radius: 5px;">
+            ⚙️ Edit Profile
+        </a>
+    </div>
     <center>
-        <a href="/" style="text-decoration: none;"> 
+        <a href="/" style="text-decoration: none;">
             <h1 style="color: yellow; text-shadow: 2px 2px red;">My JessSpace Blog</h1>
         </a>
     </center>
@@ -21,29 +41,26 @@
             <td width="70%" valign="top">
                 <div style="margin: 0 auto; border: 1px solid gray; padding: 20px;">
                     
-                    <h2 style="border-bottom: 2px solid yellow;">{{.Title}}</h2>
-                    <small>Posted by <strong>{{.Author}}</strong> on {{.Date}}</small>
-
+                    <h2 style="border-bottom: 2px solid yellow;">{{.Post.Title}}</h2>
+                    <small>Posted by <strong>{{.Post.Author}}</strong> on {{.Post.Date}}</small>
+                    
                     <form method="POST" action="/admin/delete-post/{{.Post.Slug}}" style="display: inline-block; margin-left: 20px;">
                         <button type="submit" 
                                 style="background-color: darkred; color: white; padding: 5px 10px; border: none; cursor: pointer; font-weight: bold;"
-                                onclick="return confirm('Are you absolutely sure you want to delete this legendary post?');">
+                                onclick="return confirm('Are you absolutely sure you want to delete this post?');">
                             ❌ Delete Post
                         </button>
                     </form>
-                    
                     <div class="post-body">
-                        {{.Body}}
+                        {{.Post.Body}}
                     </div>
 
                     <hr>
 
                     <h3>Comments (Placeholder)</h3>
                     <div style="background-color: #333; padding: 10px; border: 1px dashed white;">
-                        <p><strong>FriendName1:</strong> Cool layout! I love the colors. TTYL!</p>
-                        <p><strong>FriendName2:</strong> What about your top 8 bands??</p>
+                        <p style="color: yellow;">[Test!]</p>
                     </div>
-                    
                 </div>
             </td>
             
@@ -54,35 +71,29 @@
                     ➕ Create New Post
                 </a>
 
-                <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
-                </div>
-
                 <div style="background-color: white; color: black; border: 5px double purple; padding: 10px; margin-bottom: 20px;">
                     <center>
                         <img src="{{.Post.ProfileImageURL}}" width="100%" alt="Profile Pic" style="border: 2px solid red; margin-bottom: 10px;">
                     </center>
-        
+                    
                     <h2>About Me: brokenpieceslive</h2>
                     <hr style="border-color: black;">
                     {{.Post.AboutMe}}
                 </div>
-
-    <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
-        </div>
                 
                 <div style="background-color: black; border: 3px solid #FF00FF; padding: 5px; margin-bottom: 20px;">
                     <h3>▶️ Now Playing...</h3>
-                    {{.MusicPlayer}} 
+                    {{.Post.MusicPlayer}} 
                 </div>
 
                 <div style="background-color: white; color: black; border: 2px solid blue; padding: 10px; margin-bottom: 20px;">
                     <h2>🎶 My Top 8 Friends/Bands 🎸</h2>
                     <ul style="list-style: none; padding: 0;">
-                        {{/* Loop through the Friends slice passed in PageData */}}
+                        {{/* Loop through the Friends slice */}}
                         {{range .Friends}} 
                         <li style="margin-bottom: 5px; border-bottom: 1px dotted #ccc;">
                             <a href="{{.URL}}" style="color: blue; text-decoration: none;">
-                                **{{.Name}}**
+                                <strong>{{.Name}}</strong>
                             </a>
                         </li>
                         {{end}}
@@ -92,5 +103,5 @@
             </td>
         </tr>
     </table>
-    </body>
+</body>
 </html>
