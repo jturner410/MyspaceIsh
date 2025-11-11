@@ -38,7 +38,7 @@ var posts = []Post{
 		ProfileImageURL: "/static/images/profile.jpg",
 		AboutMe: template.HTML(`
             <p><strong>Status:</strong> Busy writing lyrics and avoiding my responsibilities.</p>
-            <p><strong>Interests:</strong> Emo music, black eyeliner, my Top 8 friends, and deep thoughts.</p>
+            <p><strong>Interests:</strong> Emo music, black eyeliner, my Top 8 friends, and deep thoughts xD</p>
             <p style="color:red; font-style:italic;">Don't forget to sign my guestbook!</p>
         `),
 		CustomCSS: template.CSS(`
@@ -58,7 +58,7 @@ var posts = []Post{
             <iframe 
                 width="560" 
 				height="315" 
-				src="https://www.youtube.com/embed/DKP16d_WdZM?si=WthriZU8MYPUc1x4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+				src="https://www.youtube.com/embed/uE-1RPDqJAY?si=WPQ19fLrVnAeuww-&autoplay=1&mute=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
             </iframe>
         `),
 	},
@@ -74,9 +74,9 @@ type Friend struct {
 var myFriends = []Friend{
 	{Name: "Tom (The Original)", URL: "https://www.myspace.com/tom"},
 	{Name: "brokenpieceslive", URL: "/profile/brokenpieceslive"},
-	{Name: "evanescence", URL: "/profile/evanescence"},
-	{Name: "crazy4scape", URL: "/band/crazy4scape"},
-	{Name: "gymgirl", URL: "/profile/gymgirl"},
+	{Name: "evanescence", URL: "https://en.wikipedia.org/wiki/Evanescence"},
+	{Name: "crazy4scape", URL: "https://oldschool.runescape.com/"},
+	{Name: "gymgirl", URL: "https://play.cplegacy.com/"},
 }
 
 // Define a struct to hold the data we pass to the template
@@ -168,17 +168,26 @@ func savePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	// 2. Construct the new post
 	newPost := Post{
-		Slug:        strings.ToLower(strings.ReplaceAll(r.FormValue("title"), " ", "-")), // Basic slug generation
-		Title:       r.FormValue("title"),
-		Author:      r.FormValue("author"),
-		Date:        time.Now().Format("Jan 2, 2006"), // Format current date
-		Body:        template.HTML(r.FormValue("body")),
-		CustomCSS:   template.CSS(r.FormValue("customcss")),
-		MusicPlayer: template.HTML(""), // Default to no music player
+		Slug:      strings.ToLower(strings.ReplaceAll(r.FormValue("title"), " ", "-")), // Basic slug generation
+		Title:     r.FormValue("title"),
+		Author:    r.FormValue("author"),
+		Date:      time.Now().Format("Jan 2, 2006"), // Format current date
+		Body:      template.HTML(r.FormValue("body")),
+		CustomCSS: template.CSS(r.FormValue("customcss")),
+		MusicPlayer: template.HTML(`
+			<iframe width="560" height="315" 
+    			src="https://www.youtube.com/embed/uE-1RPDqJAY?si=WPQ19fLrVnAeuww-&autoplay=1&mute=1" 
+    			title="YouTube video player" frameborder="0" 
+    			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; autoplay" 
+    			referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+			</iframe>`),
+		BackgroundColor: posts[0].BackgroundColor,
+		ProfileImageURL: posts[0].ProfileImageURL,
+		AboutMe:         posts[0].AboutMe,
 	}
 
 	// 3. Append the new post to the global slice
-	posts = append(posts, newPost)
+	posts = append([]Post{newPost}, posts...)
 
 	// 4. Redirect to the newly created post
 	http.Redirect(w, r, "/blog-post/"+newPost.Slug, http.StatusSeeOther)
@@ -252,6 +261,7 @@ func saveAboutMeHandler(w http.ResponseWriter, r *http.Request) {
 	// 2. UPDATE THE GLOBAL SLICE (in-memory persistence)
 	// We update the AboutMe field of the first post directly.
 	posts[0].AboutMe = template.HTML(newAboutMe)
+	posts[0].BackgroundColor = newBgColor
 
 	// 3. Redirect back to the home page to see the update
 	http.Redirect(w, r, "/", http.StatusSeeOther)
