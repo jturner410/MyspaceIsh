@@ -79,13 +79,24 @@ var myFriends = []Friend{
 	{Name: "gymgirl", URL: "https://play.cplegacy.com/"},
 }
 
+var guestbookEntries = []GuestbookEntry{
+	{Author: "dumbdumb", Text: "woahhhh dude when did u join???", Date: "11/01/25"},
+}
+
 // Define a struct to hold the data we pass to the template
 type PageData struct {
 	Title   string
 	Content template.HTML
 	Post
-	Posts   []Post
-	Friends []Friend
+	Posts     []Post
+	Friends   []Friend
+	Guestbook []GuestbookEntry
+}
+
+type GuestbookEntry struct {
+	Author string
+	Text   string
+	Date   string
 }
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -105,7 +116,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		//Pass the entire, current global list of posts
 		Posts: posts,
 
-		Friends: myFriends,
+		Friends:   myFriends,
+		Guestbook: guestbookEntries,
 	}
 
 	// 3. Execute the template
@@ -267,6 +279,36 @@ func saveAboutMeHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func saveGuestbookHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	r.ParseForm()
+
+	// Get form values
+	author := r.FormValue("guestbook_author")
+	text := r.FormValue("guestbook_text")
+
+	if author == "" || text == "" {
+		http.Redirect(w, r, "/?error=empty", http.StatusSeeOther)
+		return
+	}
+
+	// Create a new entry and prepend it to the global slice
+	newEntry := GuestbookEntry{
+		Author: author,
+		Text:   text,
+		Date:   time.Now().Format("01/02/06 15:04"),
+	}
+
+	guestbookEntries = append([]GuestbookEntry{newEntry}, guestbookEntries...)
+
+	// Redirect back to the homepage
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
 func main() {
 	// 1. Serve static files
 	fs := http.FileServer(http.Dir("static"))
@@ -280,6 +322,7 @@ func main() {
 	http.HandleFunc("/admin/delete-post/", deletePostHandler)
 	http.HandleFunc("/admin/edit-profile", editProfileHandler)
 	http.HandleFunc("/admin/save-about-me", saveAboutMeHandler)
+	http.HandleFunc("/guestbook/save", saveGuestbookHandler)
 
 	// 3. Start the server
 	fmt.Println("Server starting on :8080...")
